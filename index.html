@@ -66,6 +66,13 @@ h1 .serif{color:var(--gold-dk);font-size:1.12em}
 footer{max-width:1040px;margin:0 auto;padding:0 24px 40px;font-size:12.5px;color:var(--muted)}
 @media(max-width:560px){.close{grid-template-columns:minmax(0,1fr)}.close img{width:76px;height:76px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.mid{margin-top:22px;display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.mid .btn{margin-top:0;background:var(--forest);color:var(--cream)}
+.mid span{font-size:14px;color:var(--muted)}
+.stick{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--forest);color:var(--cream);display:flex;align-items:center;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .3s}
+.stick.on{transform:none}.stick span{font-size:14px;line-height:1.3;flex:1}.stick b{display:block}
+.stick a{background:var(--gold);color:var(--forest);font-weight:800;text-decoration:none;border-radius:999px;padding:11px 18px;font-size:15px;white-space:nowrap}
+@media(min-width:820px){.stick{display:none}}
 </style>
 </head>
 <body>
@@ -76,6 +83,7 @@ footer{max-width:1040px;margin:0 auto;padding:0 24px 40px;font-size:12.5px;color
   <p class="lede" id="lede">Voici ce que ton mot m'inspire.</p>
   <div class="chosen" id="chosen" aria-live="polite"></div>
   <div class="notes" id="notes"></div>
+  <div class="mid" id="mid"><a class="btn bk" href="https://rdv.bonsaisf.com/#/RDVDominique">Jaser 30 min avec Dom en janvier</a><span>Gratuit · sans pression · au téléphone ou en visio</span></div>
 
   <section class="sec">
     <h3>Un autre mot te parle aussi ?</h3>
@@ -90,12 +98,13 @@ footer{max-width:1040px;margin:0 auto;padding:0 24px 40px;font-size:12.5px;color
       <h3>Et si on mettait ton plan <span class="serif">au diapason ?</span></h3>
       <p>Tes mots pour 2027 : <span class="mine" id="mine">—</span>.</p>
       <p>En janvier, je garde quelques moments pour jaser avec ceux qui en ont envie. 30 minutes, au téléphone ou en visio, sans pression. On part de ce que tu vis, pas d'un formulaire.</p>
-      <a class="btn" id="book" href="https://rdv.bonsaisf.com/#/RDVDominique">Réserver un moment avec Dom</a>
+      <a class="btn bk" id="book" href="https://rdv.bonsaisf.com/#/RDVDominique">Réserver un moment avec Dom</a>
       <span class="alt">Ou écris-moi tes mots, je lis chaque message : <a id="mail" href="mailto:services@bonsaisf.com">services@bonsaisf.com</a></span>
       <div class="sig">Dominique</div>
     </div>
   </section>
 </main>
+<div class="stick" id="stick"><span><b>30 min avec Dom</b>Gratuit, en janvier</span><a class="bk" href="https://rdv.bonsaisf.com/#/RDVDominique">Réserver</a></div>
 <footer>BONSAÏ Services financiers · Dominique Gonthier, courtier hypothécaire et représentant en épargne collective rattaché à MICA Capital inc., cabinet en épargne collective · <a href="https://bonsaisf.com">bonsaisf.com</a></footer>
 
 <script>
@@ -137,11 +146,14 @@ function render(){
     render();
   }));
   const tag=encodeURIComponent(sel.join(','));
-  const b=$('book');b.href='https://rdv.bonsaisf.com/?utm_source=infolettre&utm_medium=courriel&utm_campaign=mots2027&utm_content='+tag+'#/RDVDominique';
+  const src=qs.get('utm_source')||'direct',med=qs.get('utm_medium')||'';
+  document.querySelectorAll('.bk').forEach(a=>a.href='https://rdv.bonsaisf.com/?utm_source='+encodeURIComponent(src)+'&utm_medium='+encodeURIComponent(med)+'&utm_campaign=mots2027&utm_content='+tag+'#/RDVDominique');
+  $('mid').style.display=sel.length?'':'none';
   $('mail').href='mailto:services@bonsaisf.com?subject='+encodeURIComponent('Mes mots pour 2027')+'&body='+encodeURIComponent('Salut Dom,\n\nMes mots pour 2027 : '+(names.join(', ')||'…')+'\n\n');
 }
 render();
-$('book').addEventListener('click',()=>{try{window.fbq&&fbq('track','Schedule')}catch(e){}});
+document.querySelectorAll('.bk').forEach(a=>a.addEventListener('click',()=>{try{window.fbq&&fbq('track','Schedule')}catch(e){}}));
+addEventListener('scroll',()=>$('stick').classList.toggle('on',scrollY>320),{passive:true});
 if(first.length)ev('MotChoisi',{mots:first.join(',')});
 </script>
 </body>
